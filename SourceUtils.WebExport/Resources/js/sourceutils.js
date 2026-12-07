@@ -1583,8 +1583,9 @@ var SourceUtils;
             var b = SourceUtils.ColorConversion.linearToScreenGamma(rgb.z);
             return r | (g << 8) | (b << 16);
         };
-        StudioModel.prototype.createMeshHandles = function (bodyPartIndex, transform, lighting, albedoModulation) {
+        StudioModel.prototype.createMeshHandles = function (bodyPartIndex, transform, lighting, albedoModulation, skin) {
             var _this = this;
+            var skinRemap = skin && this.info.skins ? this.info.skins[skin] : null;
             var bodyPart = this.info.bodyParts[bodyPartIndex];
             var handles = [];
             var matGroups = [];
@@ -1652,7 +1653,7 @@ var SourceUtils;
                 var matGroup = matGroups_2[_d];
                 WebGame.MeshManager.transform4F(matGroup, WebGame.VertexAttribute.position, function (pos) { return pos.applyMatrix4(transform); }, 1);
                 WebGame.MeshManager.transform4F(matGroup, WebGame.VertexAttribute.normal, function (norm) { return norm.applyMatrix4(transform); }, 0);
-                this.viewer.meshes.addMeshData(matGroup, function (index) { return _this.viewer.mapMaterialLoader.loadMaterial(index); }, handles);
+                this.viewer.meshes.addMeshData(matGroup, function (index) { return _this.viewer.mapMaterialLoader.loadMaterial(skinRemap && skinRemap[index] !== undefined ? skinRemap[index] : index); }, handles);
             }
             return handles;
         };
@@ -2281,7 +2282,7 @@ var SourceUtils;
                     return;
                 // Building a prop's meshes is costly and a model page loads many props at once.
                 this.map.viewer.deferWork(function () {
-                    _this.drawable.addMeshHandles(_this.model.createMeshHandles(0, _this.getMatrix(), _this.lighting, _this.albedoModulation));
+                    _this.drawable.addMeshHandles(_this.model.createMeshHandles(0, _this.getMatrix(), _this.lighting, _this.albedoModulation, _this.info.skin));
                 });
             };
             return StaticProp;

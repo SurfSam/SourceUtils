@@ -20,6 +20,7 @@ namespace SourceUtils {
 
     export interface IStudioModel {
         bodyParts: ISmdBodyPart[];
+        skins?: { [material: number]: number }[];
     }
 
     export class StudioModel extends WebGame.RenderResource<StudioModel> {
@@ -100,7 +101,8 @@ namespace SourceUtils {
             return r | (g << 8) | (b << 16);
         }
 
-        createMeshHandles(bodyPartIndex: number, transform: Facepunch.Matrix4, lighting?: (number[][] | BspLeaf), albedoModulation?: number): WebGame.MeshHandle[] {
+        createMeshHandles(bodyPartIndex: number, transform: Facepunch.Matrix4, lighting?: (number[][] | BspLeaf), albedoModulation?: number, skin?: number): WebGame.MeshHandle[] {
+            const skinRemap = skin && this.info.skins ? this.info.skins[skin] : null;
             const bodyPart = this.info.bodyParts[bodyPartIndex];
             const handles: WebGame.MeshHandle[] = [];
 
@@ -178,7 +180,7 @@ namespace SourceUtils {
                 WebGame.MeshManager.transform4F(matGroup, WebGame.VertexAttribute.position, pos => pos.applyMatrix4(transform), 1);
                 WebGame.MeshManager.transform4F(matGroup, WebGame.VertexAttribute.normal, norm => norm.applyMatrix4(transform), 0);
 
-                this.viewer.meshes.addMeshData(matGroup, index => this.viewer.mapMaterialLoader.loadMaterial(index), handles);
+                this.viewer.meshes.addMeshData(matGroup, index => this.viewer.mapMaterialLoader.loadMaterial(skinRemap && skinRemap[index] !== undefined ? skinRemap[index] : index), handles);
             }
 
             return handles;

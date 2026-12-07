@@ -327,6 +327,15 @@ namespace SourceUtils
         private readonly StudioBone[] _bones;
 
         private readonly string[] _boneNames;
+        private readonly short[] _skinTable;
+
+        public int NumSkinFamilies => FileHeader.NumSkinFamilies;
+
+        public int GetSkinTexture( int family, int skinRef )
+        {
+            if ( family <= 0 || family >= FileHeader.NumSkinFamilies || skinRef < 0 || skinRef >= FileHeader.NumSkinRef ) return skinRef;
+            return _skinTable[family * FileHeader.NumSkinRef + skinRef];
+        }
 
         public int Checksum => FileHeader.Checksum;
         public int NumTextures => FileHeader.NumTextures;
@@ -377,6 +386,11 @@ namespace SourceUtils
                 stream.Seek( cdTex, SeekOrigin.Begin );
                 _materialPaths[index] = ReadNullTerminatedString( stream ).Replace( '\\', '/' );
             } );
+
+            _skinTable = new short[Math.Max( 0, FileHeader.NumSkinFamilies * FileHeader.NumSkinRef )];
+
+            stream.Seek( FileHeader.SkinIndex, SeekOrigin.Begin );
+            LumpReader<short>.ReadLumpFromStream( stream, _skinTable.Length, _skinTable );
 
             _bodyParts = new StudioBodyPart[FileHeader.NumBodyParts];
             _bodyPartNames = new string[FileHeader.NumBodyParts];
@@ -460,6 +474,7 @@ namespace SourceUtils
             foreach ( var path in _materialPaths )
             {
                 var fullPath = (path + name).Replace( '\\', '/' );
+                while ( fullPath.Contains( "//" ) ) fullPath = fullPath.Replace( "//", "/" );
                 if ( !fullPath.StartsWith( "materials/" ) ) fullPath = $"materials/{fullPath}";
 
                 foreach ( var provider in providers )

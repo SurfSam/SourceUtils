@@ -191,6 +191,7 @@ namespace SourceUtils.WebExport.Bsp
 
                 var modelName = bsp.StaticProps.GetModelName( propModelIndex );
                 var modelIndex = StudioModelDictionary.GetResourceIndex( bsp, modelName );
+                var propMdl = skin > 0 ? StudioModelFile.FromProvider( modelName, bsp.PakFile, Program.Resources ) : null;
 
                 ents.Add( new StaticProp
                 {
@@ -206,7 +207,8 @@ namespace SourceUtils.WebExport.Bsp
                     Model = modelIndex,
                     VertLighting = (flags & StaticPropFlags.NoPerVertexLighting) == 0 ? (int?) propIndex : null,
                     LightingOrigin = (flags & StaticPropFlags.UseLightingOrigin) == 0 ? null : (Vector3?) bsp.StaticProps.GetLightingOrigin( propIndex ),
-                    AlbedoModulation = diffuseMod != 0xffffffff ? (uint?) diffuseMod : null
+                    AlbedoModulation = diffuseMod != 0xffffffff ? (uint?) diffuseMod : null,
+                    Skin = propMdl != null && skin < propMdl.NumSkinFamilies ? (int?) skin : null
                 } );
             }
 
