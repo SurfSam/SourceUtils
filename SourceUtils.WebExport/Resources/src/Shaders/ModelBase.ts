@@ -6,6 +6,7 @@
             basetexture: WebGame.Texture = null;
             alphaTest = false;
             translucent = false;
+            additive = false;
             alpha = 1;
             fogEnabled = true;
             emission = false;
@@ -133,6 +134,11 @@
                 this.uAlpha.bufferValue(buf, props.alpha);
 
                 this.uFogEnabled.bufferValue(buf, props.fogEnabled ? 1 : 0);
+                if (props.translucent && props.additive) {
+                    this.uFogColor.bufferValue(buf, 0, 0, 0);
+                } else {
+                    this.uFogColor.bufferParameter(buf, WebGame.Fog.fogColorParam);
+                }
 
                 this.uEmission.bufferValue(buf, props.emission ? 1 : 0);
                 if (props.emission) {
@@ -146,7 +152,11 @@
                 if (props.translucent) {
                     buf.depthMask(false);
                     buf.enable(gl.BLEND);
-                    buf.blendFuncSeparate(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA, gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
+                    if (props.additive) {
+                        buf.blendFuncSeparate(gl.SRC_ALPHA, gl.ONE, gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
+                    } else {
+                        buf.blendFuncSeparate(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA, gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
+                    }
                 } else {
                     buf.depthMask(true);
                     buf.disable(gl.BLEND);

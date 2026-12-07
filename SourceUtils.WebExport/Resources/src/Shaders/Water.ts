@@ -113,7 +113,7 @@ namespace SourceUtils {
                         }
 
                         float relativeDepth = (opaqueDepth - ${this.uWaterFogParams}.x) * ${this.uWaterFogParams}.y;
-                        float fogDensity = max(${this.uWaterFogParams}.z, min(${this.uWaterFogParams}.w * 0.5, relativeDepth));
+                        float fogDensity = ${this.uWaterFogParams}.x > 1.0e8 ? 0.0 : max(${this.uWaterFogParams}.z, min(${this.uWaterFogParams}.w * 0.5, relativeDepth));
 
                         vec3 waterFogColor = ${this.uWaterFogColor};
 
@@ -121,7 +121,7 @@ namespace SourceUtils {
                             waterFogColor *= lightmap;
                         }
 
-                        vec3 waterFogged = mix(opaqueColor, ApplyFog(waterFogColor), fogDensity);
+                        vec3 waterFogged = mix(opaqueColor * uRefractTint, ApplyFog(waterFogColor), fogDensity);
                         gl_FragColor = vec4(waterFogged, 1.0);
                     }`);
 

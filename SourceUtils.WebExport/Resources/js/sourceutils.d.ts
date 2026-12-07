@@ -696,6 +696,7 @@ declare namespace SourceUtils {
             basetexture: WebGame.Texture;
             alphaTest: boolean;
             translucent: boolean;
+            additive: boolean;
             alpha: number;
             fogEnabled: boolean;
             emission: boolean;

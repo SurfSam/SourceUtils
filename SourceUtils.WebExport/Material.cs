@@ -140,6 +140,7 @@ namespace SourceUtils.WebExport
             {
                 case "lightmappedgeneric":
                 case "lightmappedreflective":
+                case "lightmappedtwotexture":
                     {
                         mat.Shader = "SourceUtils.Shaders.LightmappedGeneric";
                         break;
@@ -169,6 +170,7 @@ namespace SourceUtils.WebExport
                         break;
                     }
                 case "water":
+                case "refract":
                     {
                         mat.Shader = "SourceUtils.Shaders.Water";
                         break;
@@ -227,6 +229,9 @@ namespace SourceUtils.WebExport
                         break;
                     case "$alpha":
                         mat.SetNumber("alpha", value);
+                        break;
+                    case "$additive":
+                        mat.SetBoolean("additive", value);
                         break;
                     case "$detailscale":
                         mat.SetNumber("detailScale", value);
@@ -288,6 +293,31 @@ namespace SourceUtils.WebExport
             var mat = new Material();
 
             AddMaterialProperties(mat, vmt, path, bsp);
+
+            if ( mat.Properties.Any( x => x.Name == "additive" && x.Value is bool additive && additive ) )
+            {
+                mat.SetBoolean("translucent", true);
+            }
+
+            if ( vmt.Shaders.First().ToLower() == "refract" )
+            {
+                var refractProps = vmt[vmt.Shaders.First()];
+                var refractNormal = mat.Properties.FirstOrDefault( x => x.Name == "normalMap" );
+                if ( refractProps.ContainsKey( "$model" ) && (bool) refractProps["$model"] && refractNormal != null )
+                {
+                    mat.Shader = "SourceUtils.Shaders.UnlitGeneric";
+                    mat.SetTextureUrl("basetexture", (Url) refractNormal.Value);
+                    mat.SetBoolean("translucent", true);
+                    mat.SetNumber("alpha", 0.35f);
+                    mat.SetBoolean("emission", true);
+                    mat.SetColor("emissionTint", new MaterialColor(100, 100, 0));
+                }
+                else if ( !mat.Properties.Any( x => x.Name == "fogStart" ) )
+                {
+                    mat.SetNumber("fogStart", 1e9f);
+                    mat.SetNumber("fogEnd", 2e9f);
+                }
+            }
 
             return mat;
         }
