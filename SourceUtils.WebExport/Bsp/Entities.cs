@@ -127,7 +127,7 @@ namespace SourceUtils.WebExport.Bsp
             public int Model { get; set; }
         }
 
-        [Classname( "func_brush", "func_lod", "func_button", "func_door", "func_breakable", "func_wall", "func_tracktrain", "func_illusionary" )]
+        [Classname( "func_brush", "func_lod", "func_button", "func_door", "func_breakable", "func_wall", "func_tracktrain", "func_illusionary", "func_conveyor", "func_rotating", "func_water_analog", "func_rot_button", "func_door_rotating", "func_movelinear", "func_wall_toggle", "func_physbox", "func_physbox_multiplayer", "momentary_rot_button", "func_monitor" )]
         private static BrushEntity InitBrushEntity( BrushEntity ent, ValveBsp.Entities.Entity value, MapParams mapParams )
         {
             if ( value.TargetName != null && mapParams.AreaPortalNames.Contains( value.TargetName ) ) return null;
