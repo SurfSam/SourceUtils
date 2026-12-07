@@ -348,6 +348,9 @@ namespace SourceUtils.WebExport.Bsp
 
             [JsonProperty("lightingOrigin")]
             public Vector3? LightingOrigin { get; set; }
+
+            [JsonProperty("skin")]
+            public int? Skin { get; set; }
         }
 
         [Classname( "prop_dynamic", "prop_dynamic_override", "prop_physics", "prop_physics_override", "prop_physics_multiplayer" )]
@@ -373,6 +376,9 @@ namespace SourceUtils.WebExport.Bsp
             ent.ClassName = "prop_static";
             ent.Model = StudioModelDictionary.GetResourceIndex( mapParams.Bsp, modelName );
             ent.Scale = Math.Abs( scale - 1f ) < 0.001f ? null : (float?) scale;
+
+            var skin = (string) value["skin"] != null ? (int) value["skin"] : 0;
+            ent.Skin = skin > 0 && skin < mdl.NumSkinFamilies ? (int?) skin : null;
 
             return ent;
         }

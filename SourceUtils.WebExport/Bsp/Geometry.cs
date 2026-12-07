@@ -356,6 +356,9 @@ namespace SourceUtils.WebExport.Bsp
     {
         [JsonProperty( "bodyParts" )]
         public List<SmdBodyPart> BodyParts { get; } = new List<SmdBodyPart>();
+
+        [JsonProperty( "skins" )]
+        public List<Dictionary<int, int>> Skins { get; set; }
     }
 
     public class SmdBodyPart
@@ -774,6 +777,8 @@ namespace SourceUtils.WebExport.Bsp
                     continue;
                 }
 
+                var usedSkinRefs = new HashSet<int>();
+
                 for ( var j = 0; j < mdlFile.BodyPartCount; ++j )
                 {
                     SmdBodyPart smdBodyPart;
@@ -802,6 +807,8 @@ namespace SourceUtils.WebExport.Bsp
 
                             vtxFile.GetVertices( j, modelIndex, 0, meshIndex, vertices );
                             vtxFile.GetIndices( j, modelIndex, 0, meshIndex, indices );
+
+                            usedSkinRefs.Add( mesh.Material );
 
                             var meshData = GetOrCreateMeshData( bsp, page,
                                 mdlFile.GetMaterialName( mesh.Material, bsp.PakFile, Program.Resources ), false );
@@ -845,9 +852,45 @@ namespace SourceUtils.WebExport.Bsp
                         return smdModel;
                     } ) );
                 }
+
+                mdl.Skins = GetSkinRemaps( bsp, mdlFile, usedSkinRefs );
             }
 
             return page;
+        }
+
+        private static List<Dictionary<int, int>> GetSkinRemaps( ValveBspFile bsp, StudioModelFile mdlFile, HashSet<int> usedSkinRefs )
+        {
+            if ( mdlFile.NumSkinFamilies <= 1 ) return null;
+
+            var skins = new List<Dictionary<int, int>> { null };
+            var any = false;
+
+            for ( var family = 1; family < mdlFile.NumSkinFamilies; ++family )
+            {
+                Dictionary<int, int> remap = null;
+
+                foreach ( var skinRef in usedSkinRefs )
+                {
+                    var texture = mdlFile.GetSkinTexture( family, skinRef );
+                    if ( texture == skinRef ) continue;
+
+                    var dstName = mdlFile.GetMaterialName( texture, bsp.PakFile, Program.Resources );
+                    if ( !bsp.PakFile.ContainsFile( dstName ) && !Program.Resources.ContainsFile( dstName ) ) continue;
+
+                    var src = MaterialDictionary.GetResourceIndex( bsp, mdlFile.GetMaterialName( skinRef, bsp.PakFile, Program.Resources ) );
+                    var dst = MaterialDictionary.GetResourceIndex( bsp, dstName );
+                    if ( src == dst ) continue;
+
+                    if ( remap == null ) remap = new Dictionary<int, int>();
+                    remap[src] = dst;
+                    any = true;
+                }
+
+                skins.Add( remap );
+            }
+
+            return any ? skins : null;
         }
 
         [Get( "/vhvpage{index}.json" )]

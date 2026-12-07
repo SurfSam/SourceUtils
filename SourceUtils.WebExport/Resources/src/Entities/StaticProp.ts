@@ -8,6 +8,7 @@ namespace SourceUtils {
             model: number;
             vertLighting?: number;
             albedoModulation?: number;
+            skin?: number;
         }
 
         export class StaticProp extends PvsEntity {
@@ -58,7 +59,7 @@ namespace SourceUtils {
 
                 // Building a prop's meshes is costly and a model page loads many props at once.
                 this.map.viewer.deferWork(() => {
-                    this.drawable.addMeshHandles(this.model.createMeshHandles(0, this.getMatrix(), this.lighting, this.albedoModulation));
+                    this.drawable.addMeshHandles(this.model.createMeshHandles(0, this.getMatrix(), this.lighting, this.albedoModulation, this.info.skin));
                 });
             }
         }

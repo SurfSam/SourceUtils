@@ -419,6 +419,9 @@ declare namespace SourceUtils {
     }
     interface IStudioModel {
         bodyParts: ISmdBodyPart[];
+        skins?: {
+            [material: number]: number;
+        }[];
     }
     class StudioModel extends WebGame.RenderResource<StudioModel> {
         readonly viewer: MapViewer;
@@ -430,7 +433,7 @@ declare namespace SourceUtils {
         private static readonly sampleAmbientCube_samples;
         private static readonly sampleAmbientCube_temp;
         private static sampleAmbientCube;
-        createMeshHandles(bodyPartIndex: number, transform: Facepunch.Matrix4, lighting?: (number[][] | BspLeaf), albedoModulation?: number): WebGame.MeshHandle[];
+        createMeshHandles(bodyPartIndex: number, transform: Facepunch.Matrix4, lighting?: (number[][] | BspLeaf), albedoModulation?: number, skin?: number): WebGame.MeshHandle[];
         loadFromInfo(info: IStudioModel, page: StudioModelPage): void;
         isLoaded(): boolean;
     }
@@ -645,6 +648,7 @@ declare namespace SourceUtils {
             model: number;
             vertLighting?: number;
             albedoModulation?: number;
+            skin?: number;
         }
         class StaticProp extends PvsEntity {
             readonly model: StudioModel;
