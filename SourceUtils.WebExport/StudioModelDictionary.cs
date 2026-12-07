@@ -13,12 +13,36 @@ namespace SourceUtils.WebExport
             return GetDictionary( bsp ).GetVertexCount( index );
         }
 
+        public static readonly string[] DynamicPropClassNames =
+        {
+            "prop_dynamic", "prop_dynamic_override", "prop_physics", "prop_physics_override", "prop_physics_multiplayer"
+        };
+
+        public static bool IsVisibleDynamicProp( ValveBsp.Entities.Entity entity )
+        {
+            if ( !DynamicPropClassNames.Contains( (string) entity["classname"] ) ) return false;
+            if ( (string) entity["model"] == null ) return false;
+            if ( entity["rendermode"] == 10 ) return false;
+            return (string) entity["StartDisabled"] != "1";
+        }
+
+        public static IEnumerable<string> GetModelNames( ValveBspFile bsp )
+        {
+            var staticNames = Enumerable.Range( 0, bsp.StaticProps.ModelCount )
+                .Select( x => bsp.StaticProps.GetModelName( x ) );
+
+            var dynamicNames = bsp.Entities
+                .Where( IsVisibleDynamicProp )
+                .Select( x => (string) x["model"] );
+
+            return staticNames.Concat( dynamicNames ).Distinct( StringComparer.InvariantCultureIgnoreCase );
+        }
+
         private readonly List<int> _vertexCounts = new List<int>();
 
         protected override IEnumerable<string> OnFindResourcePaths( ValveBspFile bsp )
         {
-            var items = Enumerable.Range( 0, bsp.StaticProps.ModelCount )
-                .Select( x => bsp.StaticProps.GetModelName( x ) )
+            var items = GetModelNames( bsp )
                 .Select( x =>
                 {
                     var mdl = StudioModelFile.FromProvider( x, bsp.PakFile, Program.Resources );

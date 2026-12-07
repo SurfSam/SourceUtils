@@ -19,9 +19,8 @@ namespace SourceUtils.WebExport
                 yield return bsp.GetTextureString( i );
             }
 
-            for ( var i = 0; i < bsp.StaticProps.ModelCount; ++i )
+            foreach ( var modelName in StudioModelDictionary.GetModelNames( bsp ) )
             {
-                var modelName = bsp.StaticProps.GetModelName( i );
                 var mdl = StudioModelFile.FromProvider( modelName, bsp.PakFile, Program.Resources );
 
                 if ( mdl == null ) continue;

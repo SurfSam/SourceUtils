@@ -460,6 +460,7 @@ namespace SourceUtils
             foreach ( var path in _materialPaths )
             {
                 var fullPath = (path + name).Replace( '\\', '/' );
+                while ( fullPath.Contains( "//" ) ) fullPath = fullPath.Replace( "//", "/" );
                 if ( !fullPath.StartsWith( "materials/" ) ) fullPath = $"materials/{fullPath}";
 
                 foreach ( var provider in providers )

@@ -350,6 +350,33 @@ namespace SourceUtils.WebExport.Bsp
             public Vector3? LightingOrigin { get; set; }
         }
 
+        [Classname( "prop_dynamic", "prop_dynamic_override", "prop_physics", "prop_physics_override", "prop_physics_multiplayer" )]
+        private static StaticProp InitDynamicProp( StaticProp ent, ValveBsp.Entities.Entity value, MapParams mapParams )
+        {
+            if ( !StudioModelDictionary.IsVisibleDynamicProp( value ) ) return null;
+
+            var modelName = (string) value["model"];
+            var mdl = StudioModelFile.FromProvider( modelName, mapParams.Bsp.PakFile, Program.Resources );
+            if ( mdl == null ) return null;
+
+            var scale = (string) value["modelscale"] != null ? (float) value["modelscale"] : 1f;
+            if ( scale <= 0f ) scale = 1f;
+
+            var extent = Math.Max( mdl.HullMin.Length, mdl.HullMax.Length );
+            var radius = Math.Max( extent, 128f ) * scale;
+            var origin = value.Origin;
+            var min = new SourceUtils.Vector3( origin.X - radius, origin.Y - radius, origin.Z - radius );
+            var max = new SourceUtils.Vector3( origin.X + radius, origin.Y + radius, origin.Z + radius );
+
+            if ( InitPvsEntity( ent, value, GetIntersectingClusters( mapParams.Tree, min, max ) ) == null ) return null;
+
+            ent.ClassName = "prop_static";
+            ent.Model = StudioModelDictionary.GetResourceIndex( mapParams.Bsp, modelName );
+            ent.Scale = Math.Abs( scale - 1f ) < 0.001f ? null : (float?) scale;
+
+            return ent;
+        }
+
         private class MapParams
         {
             public ValveBspFile Bsp { get; }
